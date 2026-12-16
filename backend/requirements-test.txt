@@ -1,0 +1,18 @@
+# ==============================================================================
+# File: backend/requirements-test.txt
+# What this file does in our project:
+#   Lists the Python packages required to run the backend test suite (e.g.,
+#   `backend/test_hosted_app.py` and pytest-based integration/API tests).
+# What it is responsible for:
+#   Pulling in the lightweight local backend dependencies plus HTTP test client,
+#   cryptographic helpers, and the `pytest` runner.
+# ==============================================================================
+
+# Include all lightweight local backend runtime dependencies (FastAPI, SQLAlchemy, OTLP, etc.).
+-r requirements-local.txt
+# HTTP client library required by FastAPI's `TestClient` to simulate API requests in tests.
+httpx>=0.27,<1
+# Cryptography library used in tests for generating/verifying keys, tokens, or TLS/HMAC fixtures.
+cryptography>=42
+# Pytest test runner used to discover and execute the backend automated test suites.
+pytest>=8,<10

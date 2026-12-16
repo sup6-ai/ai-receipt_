@@ -1,0 +1,84 @@
+=== test_account_auto_reuse ===
+AI Receipt: no optimisation findings
+.....AI Receipt: no optimisation findings
+...
+----------------------------------------------------------------------
+Ran 8 tests in 0.785s
+
+OK
+=== test_auto_cache ===
+..AI Receipt: approved or private eligible answer saved
+...AI Receipt: no optimisation findings
+...........
+----------------------------------------------------------------------
+Ran 16 tests in 0.164s
+
+OK
+=== test_native_shared_reuse ===
+......AI Receipt: no optimisation findings
+.....
+----------------------------------------------------------------------
+Ran 11 tests in 0.010s
+
+OK
+=== test_dynamic_matching ===
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.003s
+
+OK
+=== test_hybrid_compression ===
+..AI Receipt compression unavailable: TimeoutError
+.........
+----------------------------------------------------------------------
+Ran 11 tests in 0.023s
+
+OK
+=== test_model_selection ===
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+=== test_v4 ===
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.039s
+
+OK
+=== test_local_agents ===
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK
+=== test_account_preferences ===
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK
+=== test_hook_install_upgrade ===
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK
+=== test_hosted_app ===
+..........................
+----------------------------------------------------------------------
+Ran 26 tests in 4.840s
+
+OK
+=== test_semantic_answer_reuse ===
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.779s
+
+OK
+=== test_nonexact_hook_paths ===
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.265s
+
+OK

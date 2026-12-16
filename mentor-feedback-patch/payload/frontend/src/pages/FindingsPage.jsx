@@ -1,0 +1,27 @@
+import React from "react";
+import ManualReview, { DecisionButtons } from "../components/ManualReview";
+import { Table, Empty } from "../components/Dashboard";
+import { formatMoney as money, formatQuantity } from "../currency";
+import { CardHeading } from "../components/OverviewVisuals";
+import { pretty } from "../shared";
+import { isManualMatch } from "../insights";
+const labels={exact_repetition:"Repeated question",exact_response_cache:"Reuse a previous answer",semantic_candidate:"Similar question",semantic_similarity:"Similar question",semantic_response_cache:"Review a similar answer",lexical_candidate:"Possible text match",lexical_similarity:"Possible text match",prompt_compression:"Shorten prompt",model_switch:"Review model choice",context_optimisation:"Review prompt context",attachment_optimisation:"Review attachments",output_optimisation:"Review output length",budget_optimisation:"Review budget",redaction:"Review sensitive content",agent_loop:"Review repeated tool calls"};
+const descriptions={exact_repetition:"Check whether the earlier answer is reusable.",exact_response_cache:"Review a stored answer in your AI tool.",semantic_candidate:"Check whether the earlier question means the same thing.",semantic_similarity:"Check meaning and context before reuse.",semantic_response_cache:"Review relevance before reuse.",lexical_candidate:"Text overlap does not establish equivalent meaning.",lexical_similarity:"Check meaning before reuse.",prompt_compression:"Review the shorter prompt.",model_switch:"Consider a suitable lower-cost model.",context_optimisation:"Remove only unnecessary context.",attachment_optimisation:"Keep only relevant attachments.",output_optimisation:"Request an appropriate answer length.",budget_optimisation:"Review avoidable usage.",redaction:"Check for sensitive information."};
+function Finding({f,user,currency,onDecision}) {
+  const c=f.comparison, v=c?.potential_cost_saved;
+  return <article className="compare"><div className="comparehead"><div><h3>{labels[f.kind]||pretty(f.kind)}</h3><small>{f.member} · {new Date(f.at).toLocaleString()}</small></div><div><strong>{v==null?'Not estimable':v<0?`${money(-v,currency)} extra`:money(v,currency)}</strong><br/><small>{v==null?(Number.isFinite(c?.potential_input_tokens_saved)?`${formatQuantity(c.potential_input_tokens_saved)} input tokens · cost unavailable`:'No comparable usage or price'): 'Estimated input saving'}</small></div></div>
+    <p>{descriptions[f.kind]||'Review this opportunity.'}</p>
+    {f.status==='offered' && f.user_id===user.id ? <DecisionButtons finding={f} onDecision={onDecision}/> : <small className="status">{f.status==='offered'?'Member review required':pretty(f.status)}</small>}
+    <details><summary>Details</summary><p>{f.reason}</p>{c && <><div className="tablewrap"><table><thead><tr><th>Metric</th><th>Original</th><th>Proposed</th><th>Difference</th></tr></thead><tbody>{[["Model",c.before?.model,c.after?.model,"—"],["Input tokens",formatQuantity(c.before?.input),formatQuantity(c.after?.input),formatQuantity(c.potential_input_tokens_saved)],["Input cost",money(c.before?.amount,currency),money(c.after?.amount,currency),money(v,currency)],["Input CO₂e",formatQuantity(c.before?.co2_g,'g'),formatQuantity(c.after?.co2_g,'g'),formatQuantity(c.potential_co2_g_saved,'g')]].map((row,i)=><tr key={i}>{row.map((x,j)=><td key={j}>{x??'Unknown'}</td>)}</tr>)}</tbody></table></div><small>{c.basis}</small></>}</details>
+  </article>;
+}
+export default function Findings({ data, user, onDecision }) {
+ const currency=data?.summary?.currency, perf=data?.optimization_performance||{}, rows=data?.findings||[];
+ const pending=rows.filter(f=>f.status==='offered'), review=pending.filter(f=>isManualMatch(f.kind)), recommended=pending.filter(f=>!isManualMatch(f.kind)), history=rows.filter(f=>f.status!=='offered');
+ const render=f=><Finding key={f.id} f={f} user={user} currency={currency} onDecision={onDecision}/>;
+ return <><section className="panel"><CardHeading icon="savings" title="Savings opportunities" subtitle="Your recommendations"/><div className="budget"><div><small>Available estimated savings</small><h3>{money(perf.available_savings,currency)}</h3></div><div><small>Accepted estimated savings</small><h3>{money(perf.estimated_savings,currency)}</h3></div></div>{currency==='INR'&&!data?.summary?.fx ? <small>Exchange rate unavailable.</small> : <small>{perf.unpriced_offers||0} open recommendations without a cost estimate.</small>}<details><summary>How estimates work</summary><p>Estimates use available input-token comparisons and reference prices. Totals take the largest priced alternative per review or session and exclude pending manual matches. Accept records a choice, not a provider saving. Apply changes in your AI tool; verified billing remains separate.</p></details></section>
+ <section className="panel"><h2>Recommended actions</h2>{recommended.length?recommended.map(render):<Empty message="No open recommendations."/>}</section>
+ <details className="panel"><summary>Possible, review manually ({review.length})</summary>{review.length?review.map(render):<Empty message="No candidates."/>}</details>
+ <details className="panel"><summary>Decision history ({history.length} recent)</summary>{history.map(render)}<Table rows={data?.finding_counts} cols={["kind","status","count"]}/></details>
+ <details className="panel"><summary>Review a prompt or compare receipts</summary><ManualReview data={data} user={user}/></details></>;
+}

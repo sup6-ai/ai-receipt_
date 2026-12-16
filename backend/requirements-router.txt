@@ -1,0 +1,16 @@
+# ==============================================================================
+# File: backend/requirements-router.txt
+# What this file does in our project:
+#   Lists the HuggingFace NLP/ML packages installed in the Docker backend image
+#   after CPU-only PyTorch (`torch`) to power local model routing and embeddings.
+# What it is responsible for:
+#   Enabling `provision_router.py` to download pinned RouteLLM and MiniLM weights
+#   and enabling the runtime backend to load and run those models offline.
+# ==============================================================================
+
+# HuggingFace Transformers library for tokenizers and local inference with RouteLLM and MiniLM models.
+transformers>=4.48,<5
+# HuggingFace Hub client used at provisioning time to download exact pinned model revisions.
+huggingface-hub>=0.27,<1
+# SafeTensors fast, safe weight-serialization format used to load model tensors without pickle risks.
+safetensors>=0.5,<1

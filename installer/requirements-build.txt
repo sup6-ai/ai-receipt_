@@ -1,0 +1,14 @@
+# ==============================================================================
+# File: installer/requirements-build.txt
+# What this file does in our project:
+#   Lists the Python packages required on the build machine when packaging the
+#   standalone Windows desktop setup executable (`AIReceipt-Setup.exe`).
+# What it is responsible for:
+#   Supplying PyInstaller (to freeze Python scripts into a Windows `.exe`) and
+#   `opentelemetry-proto` (bundled into the portable runtime).
+# ==============================================================================
+
+# PyInstaller freezes the Python integration/setup scripts into a standalone Windows executable.
+pyinstaller>=6.11,<7
+# OpenTelemetry protobuf definitions needed when bundling local telemetry parsing/relay support.
+opentelemetry-proto>=1.30,<2

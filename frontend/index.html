@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+  File: frontend/index.html
+  What this file does in our project:
+    This is the single HTML entry page served to the browser for the AI Receipt
+    Single-Page Application (SPA). Vite injects the bundled JavaScript and CSS
+    assets starting from this shell document.
+  What it is responsible for:
+    Defining the document metadata, page title, root mount container (<div id="root">),
+    and loading our React bootstrap module (/src/main.jsx).
+-->
+<!-- Root HTML5 element with the document language set to English for accessibility and screen readers. -->
+<html lang="en">
+  <!-- Document head containing character encoding, responsive viewport rules, and browser tab title. -->
+  <head>
+    <!-- Declare UTF-8 character encoding so symbols like ₹, CO₂, and em-dashes render accurately. -->
+    <meta charset="UTF-8"/>
+    <!-- Configure responsive scaling on mobile and desktop viewports so the dashboard fits device width. -->
+    <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+    <!-- Set the browser tab title shown to users while viewing the live efficiency monitor. -->
+    <title>AI Receipt — Live efficiency monitor</title>
+  </head>
+  <!-- Document body hosting the React application mount point. -->
+  <body>
+    <!-- Empty container element where React 19 mounts the entire UI tree via createRoot(). -->
+    <div id="root"></div>
+    <!-- Load the main JavaScript module entry point using native ES modules (handled by Vite in dev and build). -->
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

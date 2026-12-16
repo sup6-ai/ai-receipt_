@@ -1,0 +1,86 @@
+{
+  "backend/dashboard_savings.py": {
+    "before": null,
+    "after": "d4d612fffd0767dea555ae5745a71a00811c0c9ebd99eb1bc0abf191e9b7fffa"
+  },
+  "backend/function.py": {
+    "before": "ceebe73474a66adc209040885054507a124d8c8742cc431a1d8733f6b0add2b6",
+    "after": "f425afd09d6218496bac607408406ea28f5d05a44fbab474d320a97b12564a93"
+  },
+  "frontend/src/api.js": {
+    "before": "53746eefc6707cc38e4a99174691b78c40beca1e116ba6fda3251fb5d2a65b97",
+    "after": "dce2847eb11945d54c0915a666a5f033595b61326913af9c4c7d1f0ed37a60c4"
+  },
+  "frontend/src/components/Carbon.jsx": {
+    "before": "edf8d6a617ef2fe71339ff8a489a886396b120d3aa6878c8c39f3addb44c85bc",
+    "after": "8621dca22ebf3d586261a692f611377ed38b2f3f593e490333b16cd99f9d80f1"
+  },
+  "frontend/src/components/Dashboard.jsx": {
+    "before": "31a69846e38e87170e9e8ae34f38d0533ac7bc755b737938a031ea0f817aaf5f",
+    "after": "f3540597ec40806398884d447af74b3c1c828159326dc3ae8abf41e17aa77b0e"
+  },
+  "frontend/src/components/GuideCharacter.jsx": {
+    "before": "5a527df0d22a8e659b2dee01614d0df678eca7ad1e2de9da47b020bf843a17f1",
+    "after": "09172057443f9881cbe55e24beb0e951b9559d77516881025e487196956aceab"
+  },
+  "frontend/src/components/LiveViews.jsx": {
+    "before": "6fcf2f686b9d536903f39a1a358100efbc6910f788273015acb8b46fa120d22a",
+    "after": "2e5b5f177d335142692c4f6975bad4ffeb7d8ff0083f3b7ed28fc0c3a5004fc5"
+  },
+  "frontend/src/components/ManualReview.jsx": {
+    "before": "33df5ac5d6ed4afa1e325d497c1bba12575855565d989a07528b2498151a1263",
+    "after": "38a276ed6a106524db0c25d39dddf723ed59c2f5cee8193c6bae023583491800"
+  },
+  "frontend/src/components/OverviewVisuals.jsx": {
+    "before": "641321c110400e3f8171f9ca8291ce163233fca8f1d55024f8662fb0de6e8cf1",
+    "after": "d88eec9c8e2fa2f7afe7470c46930c08a1eaffc85ee3acc9407349e0aae0b301"
+  },
+  "frontend/src/components/Receipt.jsx": {
+    "before": "c0b481a8a1f8ef286bf90aa25f9869ddf2a6b554b671f8c6c30d4c4b168944fa",
+    "after": "effa229a38b4706ec9b47f0e22203cc389527051b9e77d8d5fcff9794c652f8d"
+  },
+  "frontend/src/currency.js": {
+    "before": "49eae008aa17229e8abd063f43ddeb25b6003d67b063dd8ba8866e9c06d65ef7",
+    "after": "4fee02c4bc9226ae7cbd27c0aacb800e9ee817c4cf88db1878eea14b96b8dc03"
+  },
+  "frontend/src/index.css": {
+    "before": "87d5ee90006a176b09b693f9ed57d7e080c0a028238c12dee0ac3685528c61b3",
+    "after": "047722033d828e9e2a993f6c814f09b86413201e4f1c5fbdb344b49540572b50"
+  },
+  "frontend/src/insights.js": {
+    "before": null,
+    "after": "962418637341d3f6c5aacb289f00fec7e8e36c29918cadd0b6cb26a5ce16c0d7"
+  },
+  "frontend/src/pages/ConfigurationPage.jsx": {
+    "before": "323c4f9c03bd1858781c37157fb900f48fdb9c63ac9e56bd10f09ff826706c86",
+    "after": "644ff382d10ee9872a7ca82c9c408de4e8be46c3a9f83afcb5570df405c02211"
+  },
+  "frontend/src/pages/FindingsPage.jsx": {
+    "before": "1d15114cae1cb689e1237f3dcdeb17a43ed642836f73480bf2f1c665f7dec442",
+    "after": "29db5aeb713cb813aee871ae7dfcf693b41fba68810a7446cb708f25bf9679e5"
+  },
+  "frontend/src/pages/OverviewPage.jsx": {
+    "before": "7d6d450b294467f9b2b16b5e91dcaf9865e17efbe99611ca6a3905733cb9dad4",
+    "after": "b53763716f8c0972ad077f6cbebf1d7ea56809684e0c88b064c2e7429d6c2681"
+  },
+  "frontend/src/pages/ReceiptsPage.jsx": {
+    "before": "e15ea3f72531618001ee6fbaefebc9dbbfbe91db989debbc77fa2a3e260c1a5b",
+    "after": "4f4ab6175114df8559b0bb6c84a1004e88c91bc0c35fccabe6ae3a1bbd81f6c4"
+  },
+  "frontend/src/pages/WorkspacePage.jsx": {
+    "before": "ab04ca9ed7ce2bb6e6974aa7b1c6ef16eedd4d7ecb6a40ba1e464ec4b570452d",
+    "after": "1cc3de8a8683242f92834d2da82d290fb633c8ea44c8d50750915059e6e9b8fd"
+  },
+  "frontend/src/shared.jsx": {
+    "before": "33d5fc845164a85e646a34a518d3cd8772f34818e1cdaf1a245410abfef2b785",
+    "after": "870ddd873a79a6ddcc7feb934880b10483b3c35ebdf0ac7d642869f59d9c591b"
+  },
+  "frontend/tests/mentor-ui.test.js": {
+    "before": null,
+    "after": "d5255fdb383f3675b7b4537fdfb4d49f89ea3a89b92c7290f92c4fb90e10eb4b"
+  },
+  "tests/test_mentor_dashboard.py": {
+    "before": null,
+    "after": "1a064e5a580ee30349e4e6fc53f2f31311ab151f9d1d79f30dc4cdb5ee0cfdf3"
+  }
+}
