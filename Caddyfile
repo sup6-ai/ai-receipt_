@@ -1,0 +1,26 @@
+# ==============================================================================
+# File: Caddyfile
+# What this file does in our project:
+#   Configures the Caddy reverse proxy used in hosted production deployments
+#   (via `compose.host.yaml`) to terminate HTTPS/TLS and forward requests to
+#   our FastAPI backend container.
+# What it is responsible for:
+#   1. Binding to the public domain specified by the `DOMAIN` environment
+#      variable so Caddy automatically provisions and renews Let's Encrypt TLS.
+#   2. Compressing HTTP responses (Zstandard and Gzip) to reduce bandwidth.
+#   3. Increasing the maximum allowed request body size for large prompt/OTLP payloads.
+#   4. Proxying all incoming requests to the internal `app:8000` service.
+# ==============================================================================
+
+# Define the Caddy site block for the public domain injected from `.env` (`DOMAIN`), enabling automatic HTTPS.
+{$DOMAIN} {
+    # Enable modern Zstandard (`zstd`) and fallback `gzip` response compression for faster dashboard and API delivery.
+    encode zstd gzip
+    # Configure HTTP request body limits for incoming payloads.
+    request_body {
+        # Allow request bodies up to 16MB so large OTLP telemetry batches and prompt contexts are accepted.
+        max_size 16MB
+    }
+    # Forward all matched requests over the internal Docker network to the `app` service listening on port 8000.
+    reverse_proxy app:8000
+}

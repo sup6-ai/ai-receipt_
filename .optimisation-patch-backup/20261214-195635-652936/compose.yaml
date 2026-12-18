@@ -1,0 +1,102 @@
+name: ai-receipt-v3
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_DB: receipt
+      POSTGRES_USER: receipt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-receipt_local_only}
+    volumes: [receipt_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U receipt -d receipt']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    command: [redis-server, --maxmemory, 128mb, --maxmemory-policy, allkeys-lru]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    logging: *logging
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-receipt_local_only}
+      REFERENCE_REFRESH: "1"
+      REFERENCE_CACHE: /reference/fx.json
+      REDIS_URL: redis://redis:6379/0
+      ROUTER_MODEL_DIR: /models/routellm
+      HF_HUB_OFFLINE: "1"
+      PROMPT_MATCH_KEY_FILE: /matching-keys/prompt.key
+      MATCH_EMBEDDING_MODEL_DIR: /models/minilm
+      MATCH_SIMILARITY_THRESHOLD: ${MATCH_SIMILARITY_THRESHOLD:-}
+      MATCH_HISTORY_TTL_SECONDS: ${MATCH_HISTORY_TTL_SECONDS:-2592000}
+      COMPRESSION_DIR: /compression
+      COMPRESSION_TIMEOUT_SECONDS: ${COMPRESSION_TIMEOUT_SECONDS:-5}
+      COMPRESSION_CONCURRENCY: ${COMPRESSION_CONCURRENCY:-2}
+      COMPRESSION_MAX_CHARS: ${COMPRESSION_MAX_CHARS:-100000}
+    volumes: [router_weights:/models:ro, reference_data:/reference, compression_weights:/compression:ro, matching_keys:/matching-keys]
+    ports: ['127.0.0.1:8000:8000']
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 90s
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  provision-router:
+    build: .
+    restart: "no"
+    entrypoint:
+      - python
+      - provision_router.py
+      - --revision
+      - 86237e3df400762178ea98379477b8296e66d5e4
+      - --output
+      - /models/routellm
+    volumes:
+      - router_weights:/models
+
+  provision-matching:
+    build: .
+    restart: "no"
+    entrypoint:
+      - python
+      - provision_router.py
+      - --embedding
+      - --revision
+      - c9745ed1d9f207416be6d2e6f8de32d1f16199bf
+      - --output
+      - /models/minilm
+    volumes:
+      - router_weights:/models
+
+  provision-compression:
+    build: .
+    restart: "no"
+    entrypoint:
+      - python
+      - provision_compression.py
+    environment:
+      COMPRESSION_DIR: /compression
+    volumes:
+      - compression_weights:/compression
+volumes:
+  matching_keys:
+  compression_weights:
+  router_weights:
+  receipt_data:
+  reference_data:

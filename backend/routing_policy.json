@@ -1,0 +1,6 @@
+{
+  "routing_enabled": false,
+  "model_catalogue": {},
+  "routing_policies": {},
+  "reason": "Requires held-out model-quality evidence; no fabricated thresholds."
+}

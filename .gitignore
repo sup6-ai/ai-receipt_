@@ -1,0 +1,63 @@
+# ==============================================================================
+# File: .gitignore
+# What this file does in our project:
+#   Tells Git which generated, secret, local-only, or dependency files/folders
+#   should never be tracked or committed to version control.
+# What it is responsible for:
+#   Preventing leaked credentials/keys, local databases, build outputs, and
+#   large dependency caches from polluting the Git repository.
+# ==============================================================================
+
+# Ignore local environment secret files (such as PostgreSQL passwords).
+.env
+# Ignore local AI Receipt CLI/user profile state file.
+.receipt-profile.json
+# Ignore compiled Python bytecode caches anywhere in the repository.
+**/__pycache__
+# Ignore installed Node.js dependencies anywhere in the repository.
+**/node_modules
+# Ignore packaged VS Code extension archives built locally.
+*.vsix
+# Ignore local SQLite database files and their shared-memory / write-ahead-log sidecars.
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+# Ignore the root Python virtual environment directory.
+.venv/
+# Ignore the locally generated GitHub Copilot workspace hook configuration (contains machine-specific Python paths).
+.github/hooks/ai-receipt.json
+
+# Ignore database dump and generic backup files.
+*.dump
+*.backup
+# Ignore the compiled Vite production frontend bundle.
+frontend/dist/
+# Ignore any additional `.env` variants (e.g., `.env.local`).
+*.env
+
+# Ignore Windows installer build staging, PyInstaller build/dist artifacts, and generated spec outputs.
+.installer-build/
+installer/build/
+installer/dist/
+installer/*.spec
+# Ignore compiled Windows installer executables staged inside backend downloads.
+backend/downloads/*.exe
+# Ignore local HMAC prompt-matching secret keys and TLS/private key files.
+*.match-key
+*.pem
+*.key
+# Ignore local evaluation and billing scratch folders.
+evaluation/
+billing/
+# Ignore Ruff linter cache files.
+.ruff_cache/
+
+# Defensive duplicate rules ensuring generated hook configs, hook backups, secrets, caches, and venvs remain untracked.
+.github/hooks/ai-receipt.json
+.github/hooks/ai-receipt.json.backup-*
+.env
+.receipt-profile.json
+**/__pycache__/
+**/node_modules/
+**/.venv/

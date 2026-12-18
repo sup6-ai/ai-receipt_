@@ -1,0 +1,20 @@
+# ==============================================================================
+# File: backend/requirements-local.txt
+# What this file does in our project:
+#   Lists the minimal Python dependencies needed to run the backend locally
+#   without Docker, PostgreSQL, or Redis (for lightweight local dev or tests).
+# What it is responsible for:
+#   Providing FastAPI, Uvicorn, SQLAlchemy (e.g., with SQLite locally), OTLP
+#   protobuf support, and the `requests` HTTP client used by local helpers/tests.
+# ==============================================================================
+
+# FastAPI web framework powering all backend REST routes.
+fastapi>=0.115,<1
+# Uvicorn ASGI server for running the FastAPI app locally.
+uvicorn>=0.34,<1
+# SQLAlchemy ORM used for database access (supports local SQLite without needing psycopg).
+SQLAlchemy>=2.0,<3
+# OpenTelemetry protobuf definitions for decoding OTLP telemetry payloads.
+opentelemetry-proto>=1.30,<2
+# Synchronous HTTP client library used for local outbound requests and reference lookups.
+requests>=2.32,<3

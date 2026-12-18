@@ -1,0 +1,86 @@
+[
+  {
+    "path": "backend/dashboard_savings.py",
+    "new": true
+  },
+  {
+    "path": "backend/function.py",
+    "new": false
+  },
+  {
+    "path": "frontend/src/api.js",
+    "new": false
+  },
+  {
+    "path": "frontend/src/components/Carbon.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/components/Dashboard.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/components/GuideCharacter.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/components/LiveViews.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/components/ManualReview.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/components/OverviewVisuals.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/components/Receipt.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/currency.js",
+    "new": false
+  },
+  {
+    "path": "frontend/src/index.css",
+    "new": false
+  },
+  {
+    "path": "frontend/src/insights.js",
+    "new": true
+  },
+  {
+    "path": "frontend/src/pages/ConfigurationPage.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/pages/FindingsPage.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/pages/OverviewPage.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/pages/ReceiptsPage.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/pages/WorkspacePage.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/src/shared.jsx",
+    "new": false
+  },
+  {
+    "path": "frontend/tests/mentor-ui.test.js",
+    "new": true
+  },
+  {
+    "path": "tests/test_mentor_dashboard.py",
+    "new": true
+  }
+]

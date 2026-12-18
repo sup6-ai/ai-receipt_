@@ -1,0 +1,13 @@
+// ==============================================================================
+// File: .vscode/settings.json
+// What this file does in our project:
+//   Configures workspace-specific VS Code editor settings (parsed as JSONC, which
+//   natively supports `//` comments).
+// What it is responsible for:
+//   Ensuring VS Code automatically loads environment variables from `.env` inside
+//   integrated Python terminals.
+// ==============================================================================
+{
+    // Automatically inject variables from the workspace `.env` file into VS Code's Python terminal sessions.
+    "python.terminal.useEnvFile": true
+}

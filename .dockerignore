@@ -1,0 +1,43 @@
+# ==============================================================================
+# File: .dockerignore
+# What this file does in our project:
+#   Tells Docker which local files and directories to exclude from the build
+#   context before running `docker build` (via `Dockerfile`).
+# What it is responsible for:
+#   Keeping Docker images small, fast to build, and free of local secrets,
+#   virtual environments, databases, and private keys.
+# ==============================================================================
+
+# Exclude Git history and VS Code editor configuration from the Docker image context.
+.git
+.vscode
+# Exclude standalone extension/integration folders not needed inside the backend container.
+extension
+integration
+# Exclude Python bytecode caches and Node dependency folders.
+**/__pycache__
+**/node_modules
+# Exclude local `.env` secrets so host credentials are never baked into image layers.
+.env
+
+# Exclude PyInstaller Windows installer build/output directories.
+.installer-build
+installer/build
+installer/dist
+# Exclude any local Python virtual environments.
+**/.venv
+# Exclude local SQLite databases, HMAC match keys, env files, and TLS/signing keys.
+**/*.db*
+**/*.sqlite*
+**/*.match-key
+**/.env*
+**/*.pem
+**/*.key
+# Exclude local trace logs and exported CSV reports.
+**/*.jsonl
+**/*.csv
+# Exclude intermediate Vite build output and pre-built static folder (rebuilt cleanly inside Dockerfile).
+frontend/dist
+backend/static
+# Exclude Ruff linter cache.
+.ruff_cache

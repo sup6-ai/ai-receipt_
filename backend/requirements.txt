@@ -1,0 +1,24 @@
+# ==============================================================================
+# File: backend/requirements.txt
+# What this file does in our project:
+#   Lists the core Python dependencies required by the production Dockerized
+#   FastAPI backend (`Dockerfile`) when running with PostgreSQL, pgvector, and Redis.
+# What it is responsible for:
+#   Installing the web API framework, ASGI server, ORM, PostgreSQL driver,
+#   Redis client, vector similarity support, and OpenTelemetry protocol decoders.
+# ==============================================================================
+
+# FastAPI web framework powering our REST API endpoints and static dashboard serving.
+fastapi>=0.115,<1
+# Uvicorn ASGI server used in production (`Dockerfile` CMD) to serve FastAPI requests.
+uvicorn>=0.34,<1
+# SQLAlchemy ORM and SQL toolkit for defining models, sessions, and database queries.
+SQLAlchemy>=2.0,<3
+# Psycopg 3 PostgreSQL database driver (with prebuilt binary wheels) for SQLAlchemy connections.
+psycopg[binary]>=3.2,<4
+# Redis Python client for caching, session/loop tracking, and low-latency state storage.
+redis>=5,<7
+# pgvector SQLAlchemy/PostgreSQL integration for storing and querying prompt embedding vectors.
+pgvector>=0.3,<1
+# OpenTelemetry protobuf definitions used to parse incoming OTLP telemetry/trace/metric payloads.
+opentelemetry-proto>=1.30,<2

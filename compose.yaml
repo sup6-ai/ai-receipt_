@@ -1,0 +1,221 @@
+# ==============================================================================
+# File: compose.yaml
+# What this file does in our project:
+#   Defines the complete multi-container Docker Compose architecture for the
+#   AI Receipt stack: PostgreSQL with pgvector, Redis cache, one-shot ML model
+#   provisioning init containers, and the main FastAPI + React `app` container.
+# What it is responsible for:
+#   1. Orchestrating database (`db`) and cache (`redis`) services with healthchecks.
+#   2. Provisioning pinned RouteLLM, MiniLM embedding, and compression model weights
+#      into shared Docker volumes before the `app` starts.
+#   3. Configuring `app` environment variables (matching, tool-loop guardrails,
+#      compression, offline HuggingFace mode) and binding localhost port 8000.
+# ==============================================================================
+
+# Set the fixed Docker Compose project name so container and volume names stay consistent.
+name: ai-receipt-v3
+# Define a reusable YAML anchor (`&logging`) for bounded JSON container logs across services.
+x-logging: &logging
+  # Use Docker's default JSON log driver.
+  driver: json-file
+  # Cap each log file at 10MB and retain at most 3 rotated files to prevent disk exhaustion.
+  options: {max-size: "10m", max-file: "3"}
+# Declare all runtime and one-shot provisioning services in this stack.
+services:
+  # PostgreSQL 16 database with the `pgvector` extension for storing receipts and prompt embeddings.
+  db:
+    # Use the official pgvector image built on PostgreSQL 16.
+    image: pgvector/pgvector:pg16
+    # Restart automatically unless manually stopped.
+    restart: unless-stopped
+    # Reuse the shared bounded logging configuration.
+    logging: *logging
+    # Configure initial database name, user, and required password from `.env`.
+    environment:
+      # Create database `receipt` on first boot.
+      POSTGRES_DB: receipt
+      # Create database user `receipt` on first boot.
+      POSTGRES_USER: receipt
+      # Require `POSTGRES_PASSWORD` in `.env` so default weak passwords are never used.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    # Persist PostgreSQL data directory across container recreations.
+    volumes: [receipt_data:/var/lib/postgresql/data]
+    # Verify PostgreSQL is accepting connections before dependent services (`app`) start.
+    healthcheck:
+      # Run `pg_isready` against the `receipt` user and database.
+      test: [CMD-SHELL, 'pg_isready -U receipt -d receipt']
+      # Check every 3 seconds.
+      interval: 3s
+      # Fail a single probe if it takes longer than 3 seconds.
+      timeout: 3s
+      # Allow up to 30 retries during initial database initialization.
+      retries: 30
+  # Redis in-memory store used for low-latency caching and recent tool-loop tracking.
+  redis:
+    # Use lightweight Alpine-based Redis 7.
+    image: redis:7-alpine
+    # Restart automatically unless manually stopped.
+    restart: unless-stopped
+    # Reuse the shared bounded logging configuration.
+    logging: *logging
+    # Cap Redis memory at 128MB and evict least-recently-used keys automatically when full.
+    command: [redis-server, --maxmemory, 128mb, --maxmemory-policy, allkeys-lru]
+    # Verify Redis responds to PING before `app` starts.
+    healthcheck:
+      # Run `redis-cli ping` to check server responsiveness.
+      test: [CMD, redis-cli, ping]
+      # Check every 3 seconds.
+      interval: 3s
+      # Fail a probe after 3 seconds without response.
+      timeout: 3s
+      # Allow up to 20 retries before marking Redis unhealthy.
+      retries: 20
+  # Main AI Receipt backend API and React dashboard web server.
+  app:
+    # Build the image from the repository's root `Dockerfile`.
+    build: .
+    # Reuse the shared bounded logging configuration.
+    logging: *logging
+    # Pass runtime configuration and feature tuning variables to the FastAPI container.
+    environment:
+      # Database password matching `db` service, required from `.env`.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # Enable automatic refresh of currency exchange reference rates on startup/schedule.
+      REFERENCE_REFRESH: "1"
+      # Persist cached FX reference data in the `reference_data` volume.
+      REFERENCE_CACHE: /reference/fx.json
+      # Point to the internal Redis container URL on database index 0.
+      REDIS_URL: redis://redis:6379/0
+      # Directory containing the pre-provisioned RouteLLM classifier weights.
+      ROUTER_MODEL_DIR: /models/routellm
+      # Force HuggingFace libraries offline at runtime so `app` only loads local provisioned weights.
+      HF_HUB_OFFLINE: "1"
+      # File path storing the HMAC/encryption key used for prompt matching privacy.
+      PROMPT_MATCH_KEY_FILE: /matching-keys/prompt.key
+      # Directory containing the pre-provisioned MiniLM sentence embedding model weights.
+      MATCH_EMBEDDING_MODEL_DIR: /models/minilm
+      # Optional override for semantic similarity threshold (empty uses backend default).
+      MATCH_SIMILARITY_THRESHOLD: ${MATCH_SIMILARITY_THRESHOLD:-}
+      # Whether semantic matching acts only as a ranking signal (`1` by default) vs hard filter.
+      MATCH_SEMANTIC_RANK_ONLY: ${MATCH_SEMANTIC_RANK_ONLY:-1}
+      # Sliding time window in seconds (default 1800s = 30 min) for detecting repeated tool loops.
+      TOOL_LOOP_WINDOW_SECONDS: ${TOOL_LOOP_WINDOW_SECONDS:-1800}
+      # Maximum number of recent tool calls retained per session for loop detection (default 12).
+      TOOL_LOOP_HISTORY_LIMIT: ${TOOL_LOOP_HISTORY_LIMIT:-12}
+      # Number of repeated tool calls before flagging for review (default 3).
+      TOOL_REPEAT_REVIEW_COUNT: ${TOOL_REPEAT_REVIEW_COUNT:-3}
+      # Number of repeated identical tool loops before triggering loop protection (default 2).
+      TOOL_LOOP_REPEAT_COUNT: ${TOOL_LOOP_REPEAT_COUNT:-2}
+      # Number of consecutive tool failures before intervening (default 2).
+      TOOL_FAILURE_REPEAT_COUNT: ${TOOL_FAILURE_REPEAT_COUNT:-2}
+      # Retention TTL in seconds for stored match history entries (default 2592000s = 30 days).
+      MATCH_HISTORY_TTL_SECONDS: ${MATCH_HISTORY_TTL_SECONDS:-2592000}
+      # Directory containing pre-provisioned prompt compression assets/models.
+      COMPRESSION_DIR: /compression
+      # Maximum seconds allowed for a single prompt compression call before timing out (default 5s).
+      COMPRESSION_TIMEOUT_SECONDS: ${COMPRESSION_TIMEOUT_SECONDS:-5}
+      # Maximum concurrent compression tasks allowed inside the app worker (default 2).
+      COMPRESSION_CONCURRENCY: ${COMPRESSION_CONCURRENCY:-2}
+      # Maximum input character length accepted by prompt compression (default 100,000 chars).
+      COMPRESSION_MAX_CHARS: ${COMPRESSION_MAX_CHARS:-100000}
+    # Mount shared volumes: models and compression weights read-only, reference data and matching keys read-write.
+    volumes: [router_weights:/models:ro, reference_data:/reference, compression_weights:/compression:ro, matching_keys:/matching-keys]
+    # Expose port 8000 only on localhost (`127.0.0.1`) by default for security (Caddy proxies it publicly).
+    ports: ['127.0.0.1:8000:8000']
+    # Restart automatically unless manually stopped.
+    restart: unless-stopped
+    # Periodically probe the backend `/api/health` endpoint to ensure the server is responsive.
+    healthcheck:
+      # Use Python's built-in `urllib.request` since slim images may not include `curl`.
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      # Probe every 30 seconds once running.
+      interval: 30s
+      # Wait up to 8 seconds per probe response.
+      timeout: 8s
+      # Mark unhealthy after 5 consecutive failed probes.
+      retries: 5
+      # Give the app 90 seconds of grace period on boot while loading ML models and running DB migrations.
+      start_period: 90s
+    # Wait for databases to be healthy and all one-shot model provisioning containers to succeed before booting `app`.
+    depends_on:
+      # Require PostgreSQL to pass its readiness check.
+      db:
+        condition: service_healthy
+      # Require Redis to pass its ping check.
+      redis:
+        condition: service_healthy
+      # Require RouteLLM weights download/verification to complete cleanly.
+      provision-router:
+        condition: service_completed_successfully
+      # Require MiniLM embedding model download/verification to complete cleanly.
+      provision-matching:
+        condition: service_completed_successfully
+      # Require compression model/assets provisioning to complete cleanly.
+      provision-compression:
+        condition: service_completed_successfully
+  # One-shot init container that downloads the pinned RouteLLM model weights into `router_weights`.
+  provision-router:
+    # Reuse the same backend image containing `provision_router.py` and HuggingFace Hub tools.
+    build: .
+    # Run once and exit without restarting after completion.
+    restart: "no"
+    # Invoke `provision_router.py` pinned to an exact immutable HuggingFace commit hash for reproducibility.
+    entrypoint:
+      - python
+      - provision_router.py
+      - --revision
+      - 86237e3df400762178ea98379477b8296e66d5e4
+      - --output
+      - /models/routellm
+    # Mount `router_weights` read-write so downloaded weights persist for `app`.
+    volumes:
+      - router_weights:/models
+
+  # One-shot init container that downloads the pinned MiniLM embedding model weights into `router_weights`.
+  provision-matching:
+    # Reuse the backend image containing `provision_router.py`.
+    build: .
+    # Run once and exit without restarting after completion.
+    restart: "no"
+    # Invoke `provision_router.py` in `--embedding` mode pinned to an exact immutable commit hash.
+    entrypoint:
+      - python
+      - provision_router.py
+      - --embedding
+      - --revision
+      - c9745ed1d9f207416be6d2e6f8de32d1f16199bf
+      - --output
+      - /models/minilm
+    # Mount `router_weights` read-write so MiniLM weights persist alongside RouteLLM weights.
+    volumes:
+      - router_weights:/models
+
+  # One-shot init container that prepares prompt compression weights/assets into `compression_weights`.
+  provision-compression:
+    # Reuse the backend image containing `provision_compression.py`.
+    build: .
+    # Run once and exit without restarting after completion.
+    restart: "no"
+    # Run the compression asset provisioning script.
+    entrypoint:
+      - python
+      - provision_compression.py
+    # Tell the provisioning script where to store downloaded compression assets.
+    environment:
+      # Target output directory inside the container.
+      COMPRESSION_DIR: /compression
+    # Mount `compression_weights` read-write so `app` can later read `/compression` read-only.
+    volumes:
+      - compression_weights:/compression
+# Declare persistent named Docker volumes shared across restarts and containers.
+volumes:
+  # Stores secret keys used for prompt matching.
+  matching_keys:
+  # Stores downloaded prompt compression models/assets.
+  compression_weights:
+  # Stores RouteLLM and MiniLM embedding model weights.
+  router_weights:
+  # Stores PostgreSQL database files and vector indexes.
+  receipt_data:
+  # Stores cached FX reference JSON data.
+  reference_data:

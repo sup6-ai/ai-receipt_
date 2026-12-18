@@ -1,0 +1,55 @@
+# Use with: docker compose -f compose.yaml -f compose.host.yaml up -d --build
+# ==============================================================================
+# File: compose.host.yaml
+# What this file does in our project:
+#   Docker Compose override file for hosted/public server deployments. It layers
+#   on top of `compose.yaml` to enforce explicit `.env` secrets and add a Caddy
+#   reverse proxy with automatic HTTPS on ports 80 and 443.
+# What it is responsible for:
+#   1. Requiring `POSTGRES_PASSWORD` to be explicitly set in `.env` for `db` and `app`.
+#   2. Adding the `caddy` service using `caddy:2-alpine`, `Caddyfile`, and
+#      persistent volumes for TLS certificates and proxy state.
+# ==============================================================================
+
+# Define or extend services from the base `compose.yaml` stack.
+services:
+  # Override database service settings for hosted deployment.
+  db:
+    # Set database environment overrides.
+    environment:
+      # Require `POSTGRES_PASSWORD` from `.env` (fail immediately if unset or empty).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  # Override application service settings so `app` receives the same required database password.
+  app:
+    # Set backend app environment overrides.
+    environment:
+      # Require `POSTGRES_PASSWORD` from `.env` so the app connects with the exact DB password.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  # Add the Caddy reverse proxy service to expose the app publicly over HTTPS.
+  caddy:
+    # Use the lightweight Alpine-based Caddy v2 image for automatic TLS and reverse proxying.
+    image: caddy:2-alpine
+    # Pass the target public domain into Caddy so `{$DOMAIN}` in `Caddyfile` resolves properly.
+    environment:
+      # Require `DOMAIN` from `.env` (fail fast if the host domain is not configured).
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    # Publish standard HTTP (80, for ACME/redirect) and HTTPS (443) ports on the host machine.
+    ports: ['80:80','443:443']
+    # Mount the read-only Caddyfile and persistent volumes for TLS certs and Caddy configuration state.
+    volumes:
+      # Bind-mount our project `Caddyfile` read-only into Caddy's config path.
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Persist Let's Encrypt TLS certificates and keys across container restarts.
+      - caddy_data:/data
+      # Persist Caddy's internal runtime config state across container restarts.
+      - caddy_config:/config
+    # Automatically restart Caddy unless the administrator explicitly stops it.
+    restart: unless-stopped
+    # Ensure Caddy starts after the `app` backend container is created.
+    depends_on: [app]
+# Declare the named Docker volumes used by the Caddy service.
+volumes:
+  # Stores TLS certificates and ACME account metadata.
+  caddy_data:
+  # Stores Caddy's persisted dynamic configuration.
+  caddy_config:

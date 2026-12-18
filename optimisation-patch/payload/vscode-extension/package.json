@@ -1,0 +1,14 @@
+{
+  "name": "ai-receipt-connect", "displayName": "AI Receipt Connect", "publisher": "aireceipt-local",
+  "version": "0.2.5", "description": "Connect AI Receipt to your existing Copilot workspace without manual pairing codes.",
+  "engines": {"vscode": "^1.100.0"}, "categories": ["Other"], "main": "./extension.js",
+  "extensionKind": ["ui"], "activationEvents": ["onUri", "onStartupFinished"],
+  "capabilities": {"untrustedWorkspaces": {"supported": "limited", "description": "Pairing and telemetry only; installing workspace hooks requires trust."}, "virtualWorkspaces": false},
+  "contributes": {"commands": [
+    {"command": "aireceipt.connect", "title": "AI Receipt: Open dashboard to connect"},
+    {"command": "aireceipt.configure", "title": "AI Receipt: Configure current workspace"},
+    {"command": "aireceipt.preferences", "title": "AI Receipt: Optimisation preferences"},
+    {"command": "aireceipt.health", "title": "AI Receipt: Check connection"},
+    {"command": "aireceipt.disconnect", "title": "AI Receipt: Disconnect this device"}
+  ]}, "license": "UNLICENSED"
+}
