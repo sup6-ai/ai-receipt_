@@ -1,0 +1,12 @@
+{
+  "routing_enabled": true,
+  "manual_guidance": {
+    "codex": {
+      "stronger": ["gpt-6.3-astra", "gpt-6.2-astra"],
+      "lighter": ["gpt-6-luna"]
+    }
+  },
+  "model_catalogue": {},
+  "routing_policies": {},
+  "reason": "Routing is enabled. No platform can recommend a switch until its model catalogue and evaluated thresholds are configured."
+}

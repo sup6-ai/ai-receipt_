@@ -1,0 +1,12 @@
+# Website multi-platform connection update
+
+Apply these files over the current AI_8 project, retaining .env and Docker volumes. This patch only updates the device panel and local setup/download, not the optimisation dashboard or savings calculations.
+
+1. If a previous local setup is active, disconnect it using that setup before upgrading. If an old VS Code extension owns the local configuration, disconnect it using that extension and disable it before using the multi-platform setup. Avoid running two collectors for the same tool.
+2. Run `docker compose up -d --build` from the project root. Refresh the website.
+3. In AI tools, expand First-time setup or update. Download the setup ZIP, extract it and double-click Install-AI-Receipt.vbs. Python 3.12 and the Windows Python launcher are required for this source installer. It installs per Windows user and registers the aireceipt:// URI handler. It does not install a backend or run Docker on the client.
+4. Click Connect in the website and permit the browser to open the registered handler. Select installed tools and the relevant privacy/optimisation settings in the existing setup window. Approve the device in the browser using the intended email. Return to the setup and let configuration finish. Restart selected tools if instructed. Verify a real receipt.
+5. The website lists devices authorised for the signed-in email. Authorised is not the same as live or configured. The local setup shows the actual paired account. Switch accounts only after disconnecting the old local setup.
+6. Disconnect in the website revokes the selected device on the server. The local helper detects revocation and restores settings where safe. The website also launches a local cleanup link; if the browser blocks it, use Finish local disconnect. The local action checks the server origin, device hash and server revocation before restoring anything. For another computer, revocation is immediate on the server; local cleanup requires the helper on that computer to run or the setup to be opened there. Edited settings may require manual review.
+
+Validation: 3 new protocol tests and 6 existing desktop setup unit tests passed, Python syntax and download ZIP integrity checked. Windows installer, browser external-protocol launch, live Docker and complete frontend build not tested here. The patch is Windows-first and does not provide new provider optimisation capabilities or repair missing historical savings.

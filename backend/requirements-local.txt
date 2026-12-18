@@ -1,0 +1,6 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+SQLAlchemy>=2.0,<3
+opentelemetry-proto>=1.30,<2
+requests>=2.32,<3
+PyYAML>=6.0.2,<7

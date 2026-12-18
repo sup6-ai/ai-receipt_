@@ -1,0 +1,6 @@
+# Native compression execution fix
+Requires the previously installed AI8 Consolidated Optimisation Update. Extract into the project root. Close the AI tools, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\Update-Execution.ps1`, and reopen VS Code. Approve a new compression with Accept & rewrite and allow the complete agent response to finish.
+
+This changes only the execution verifier and adds privacy-safe diagnostics to the existing hook. Normal multi-step assistant turns no longer count as a transcript failure. The exact fresh transformed input, successful root stop, and final root response are still required. Answer-cache rules remain unchanged. The diagnostic output goes to `%LOCALAPPDATA%\AIReceipt\cache_debug.log` (search `EXECUTION`).
+
+Existing desktop download bundles are repacked without changing unrelated entries. No Docker rebuild is needed to test on the current computer; rebuild once before distributing the updated desktop bundles. The existing VSIX package is not updated by this desktop-specific patch. Nine synthetic transcript regression tests passed; live Copilot transcript and Windows execution not independently verified. If the runtime does not provide matching evidence, no applied saving is claimed.
