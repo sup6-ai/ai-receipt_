@@ -1,43 +1,45 @@
-# ==============================================================================
-# File: .dockerignore
-# What this file does in our project:
-#   Tells Docker which local files and directories to exclude from the build
-#   context before running `docker build` (via `Dockerfile`).
-# What it is responsible for:
-#   Keeping Docker images small, fast to build, and free of local secrets,
-#   virtual environments, databases, and private keys.
-# ==============================================================================
-
-# Exclude Git history and VS Code editor configuration from the Docker image context.
+# Docker only needs the API source, frontend source, Dockerfile and backend assets.
+# Keep editor settings, Git history, development tools and release patch payloads outside the build context.
 .git
 .vscode
-# Exclude standalone extension/integration folders not needed inside the backend container.
-extension
+.github
+docs
+tests
+installer
 integration
-# Exclude Python bytecode caches and Node dependency folders.
-**/__pycache__
-**/node_modules
-# Exclude local `.env` secrets so host credentials are never baked into image layers.
-.env
+vscode-extension
+mentor-feedback-patch
+optimisation-patch
+.optimisation-patch-backup
+AI_8.zip
+Apply-Mentor-Feedback.py
+Apply-Optimisation-Patch.py
+build_clients.py
+check_optimisations.py
 
-# Exclude PyInstaller Windows installer build/output directories.
-.installer-build
-installer/build
-installer/dist
-# Exclude any local Python virtual environments.
+# Local secrets, environments, databases and development caches
+.env
+.env.*
+!.env.example
 **/.venv
-# Exclude local SQLite databases, HMAC match keys, env files, and TLS/signing keys.
+**/venv
+**/__pycache__
+**/*.py[cod]
 **/*.db*
 **/*.sqlite*
 **/*.match-key
-**/.env*
 **/*.pem
 **/*.key
-# Exclude local trace logs and exported CSV reports.
 **/*.jsonl
 **/*.csv
-# Exclude intermediate Vite build output and pre-built static folder (rebuilt cleanly inside Dockerfile).
+**/*.log
+**/node_modules
+.ruff_cache
+.pytest_cache
+
+# Exclude local installer staging and generated frontend/static output.
+.installer-build
+installer/build
+installer/dist
 frontend/dist
 backend/static
-# Exclude Ruff linter cache.
-.ruff_cache
