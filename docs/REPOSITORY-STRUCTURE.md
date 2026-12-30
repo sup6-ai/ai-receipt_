@@ -47,6 +47,8 @@ The repository has a coherent top-level separation between backend, frontend, in
 4. **Patch and backup artifacts:** the root contains patch payloads and a timestamped .optimisation-patch-backup/ snapshot. Keep these out of the Docker build context. Before removing or relocating them from Git, verify whether the updater/rollback workflow still depends on them.
 5. **Root archive:** AI_8.zip is a large root-level archive. Inspect its contents and confirm whether it is a supported release artifact before deciding to move it to release storage or remove it from source control.
 
+6. **Updater artifact path needs reconciliation:** build_clients.py writes the VSIX to backend/downloads/ai-receipt-connect.vsix, while Update-AI-Receipt.cmd currently looks for a versioned VSIX at the repository root. The current main tree does not track a VSIX file. Verify the intended release flow and align the updater/package paths before relying on that update command.
+
 ## Recommended next engineering steps
 
 - Add automated CI for the existing Python tests, frontend tests, and Vite production build after confirming runner/platform requirements.
