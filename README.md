@@ -34,6 +34,10 @@ flowchart LR
 
 For component boundaries, data flow, and privacy notes, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Supported integrations
+
+The repository includes integration paths for **VS Code Copilot, Copilot CLI, Claude Code, Codex CLI, Gemini CLI, and Cursor**. The telemetry available from each source depends on its version, exporter behaviour, and local setup; unsupported or missing token attributes can result in partial usage records.
+
 ## Technology stack
 
 | Layer | Technologies |
